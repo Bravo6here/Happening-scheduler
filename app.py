@@ -44,6 +44,52 @@ st.markdown(
             padding: 0 4px !important;
         }
     }
+    /* Fixní horní banner pro chyby a varování při scrollování */
+    [data-testid="stElementContainer"]:has(.happening-banner--active) {
+        position: sticky;
+        top: 60px;
+        z-index: 999;
+    }
+    .happening-banner {
+        min-height: 52px;
+        padding: 12px 18px;
+        margin-bottom: 1rem;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 15px;
+        box-sizing: border-box;
+    }
+    .happening-banner--error {
+        background-color: #fde8e8;
+        color: #5c1414;
+        border: 1px solid #e5484d;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .happening-banner--warning {
+        background-color: #fff3cd;
+        color: #3d2c00;
+        border: 1px solid #f5b800;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .happening-banner--error span,
+    .happening-banner--error b {
+        color: #5c1414;
+    }
+    .happening-banner--warning span,
+    .happening-banner--warning b {
+        color: #3d2c00;
+    }
+    .happening-banner--hidden {
+        border: 1px solid transparent;
+        visibility: hidden;
+    }
+    .happening-banner__icon {
+        font-size: 20px;
+        line-height: 1;
+        flex-shrink: 0;
+    }
     </style>
     """,
     unsafe_allow_html=True
@@ -297,43 +343,23 @@ elif st.session_state["krok"] == "panel":
 
     # Zobrazení varování
     if not cas_je_platny:
-        varovna_lista_placeholder.markdown(
-            """
-            <div style="
-                min-height: 52px; padding: 12px 18px; margin-bottom: 1rem;
-                background-color: rgba(244, 67, 54, 0.16); border: 1px solid rgba(244, 67, 54, 0.45);
-                border-radius: 8px; display: flex; align-items: center; gap: 12px; font-size: 15px; box-sizing: border-box;
-            ">
-                <span style="font-size: 20px; line-height: 1;">❌</span>
-                <span><b>Chyba:</b> Čas na přesun musí být v rozmezí <b>0 až 1000 minut</b>.</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        banner_html = (
+            '<div class="happening-banner happening-banner--active happening-banner--error">'
+            '<span class="happening-banner__icon">❌</span>'
+            '<span><b>Chyba:</b> Čas na přesun musí být v rozmezí <b>0 až 1000 minut</b>.</span>'
+            '</div>'
         )
     elif vysledek_f1 is None:
-        varovna_lista_placeholder.markdown(
-            """
-            <div style="
-                min-height: 52px; padding: 12px 18px; margin-bottom: 1rem;
-                background-color: rgba(255, 179, 0, 0.16); border: 1px solid rgba(255, 179, 0, 0.45);
-                border-radius: 8px; display: flex; align-items: center; gap: 12px; font-size: 15px; box-sizing: border-box;
-            ">
-                <span style="font-size: 20px; line-height: 1;">⚠️</span>
-                <span><b>Varování:</b> Všechna tato představení nejde najednou projít. Uprav výběr nebo zkrať čas na přesun.</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        banner_html = (
+            '<div class="happening-banner happening-banner--active happening-banner--warning">'
+            '<span class="happening-banner__icon">⚠️</span>'
+            '<span><b>Varování:</b> Všechna tato představení nejde najednou projít. Uprav výběr nebo zkrať čas na přesun.</span>'
+            '</div>'
         )
     else:
-        varovna_lista_placeholder.markdown(
-            """
-            <div style="
-                min-height: 52px; padding: 12px 18px; margin-bottom: 1rem;
-                border: 1px solid transparent; border-radius: 8px; visibility: hidden; box-sizing: border-box;
-            ">&nbsp;</div>
-            """,
-            unsafe_allow_html=True,
-        )
+        banner_html = '<div class="happening-banner happening-banner--hidden">&nbsp;</div>'
+
+    varovna_lista_placeholder.markdown(banner_html, unsafe_allow_html=True)
 
     st.divider()
 
