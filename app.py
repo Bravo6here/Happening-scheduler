@@ -265,11 +265,11 @@ elif st.session_state["krok"] == "vyber_detail":
         role = st.session_state["role"]
 
         if role == "Herec":
-            st.markdown("<h2 style='text-align: center;'>V jakém představení hraješ?</h2>", unsafe_allow_html=True)
+            st.markdown("<h2 style='text-align: center;'>V jakém představení hrajete?</h2>", unsafe_allow_html=True)
             volba = st.selectbox("Vyber své představení:", options=PREDSTAVENI_HEREC)
 
         elif role == "Porotce":
-            st.markdown("<h2 style='text-align: center;'>Co hodnotíš?</h2>", unsafe_allow_html=True)
+            st.markdown("<h2 style='text-align: center;'>Co hodnotíte?</h2>", unsafe_allow_html=True)
             volba = st.selectbox("Vyber kategorii hodnocení:", options=KATEGORIE_POROTCE)
 
         col_back, col_next = st.columns(2)
