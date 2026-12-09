@@ -100,6 +100,18 @@ st.markdown(
         line-height: 1;
         flex-shrink: 0;
     }
+    /* Skrytí spodního vodoznaku a horního balastu (ponecháno menu ⋮ pro změnu motivu/kontrastu) */
+    footer,
+    [data-testid="stDecoration"],
+    [data-testid="stAppDeployButton"],
+    [class*="viewerBadge"],
+    [class*="profileContainer"] {
+        display: none !important;
+        visibility: hidden !important;
+    }
+    header[data-testid="stHeader"] {
+        background: transparent !important;
+    }
     </style>
     """,
     unsafe_allow_html=True
