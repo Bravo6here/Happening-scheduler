@@ -238,6 +238,11 @@ class SchedulePlaner():
     "2 (8Z, 9Z)": ["8AZ", "8BZ", "9AZ", "9BZ"],
     "1 (6Z, 7Z)" : ["6AZ", "6BZ", "7AZ", "7BZ"]
     }
+    CLASS_ROOMS: dict[str, str] = {
+        "1AG": "26", "1BG": "MTV", "2AG": "30", "2BG": "23", "3AG": "41", "3BG": "25", "4AG": "42", "4BG": "12",
+        "5AG": "24", "5BG": "46", "6AG": "21", "6BG": "VTV", "7AG": "40", "7BG": "55",
+        "6AZ": "36", "6BZ": "32", "7AZ": "33", "7BZ": "37", "8AZ": "11", "8BZ": "34", "9AZ": "44", "9BZ": "31"
+    }
 
 
     def __init__(self, file_path: Path = DEFAULT_FILE_PATH, class_length: int = DEFAULT_CLASS_LENGTH):
@@ -264,7 +269,7 @@ class SchedulePlaner():
         for perf in performance_list:
             rozvrh.append({
                             "Představení": perf.class_name, 
-                            "Místnost": "Zatím nevím",
+                            "Místnost": self.CLASS_ROOMS[perf.class_name],
                             "Čas začátku": f"{perf.start // 60:02d}:{perf.start % 60:02d}",
                             "Čas konce": f"{perf.end // 60:02d}:{perf.end % 60:02d}"
                         })
@@ -281,7 +286,7 @@ class SchedulePlaner():
         for perf in performance_list:
             rozvrh.append({
                             "Představení": perf.class_name, 
-                            "Místnost": "Zatím nevím",
+                            "Místnost": self.CLASS_ROOMS[perf.class_name],
                             "Čas začátku": f"{perf.start // 60:02d}:{perf.start % 60:02d}",
                             "Čas konce": f"{perf.end // 60:02d}:{perf.end % 60:02d}"
                         })
