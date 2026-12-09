@@ -11,7 +11,11 @@ from scheduler import SchedulePlaner
 st.set_page_config(page_title="Happening Aplikace", layout="wide")
 
 # --- KONSTANTY A DATA ---
-if "schedule_planer" not in st.session_state:
+if (
+    "schedule_planer" not in st.session_state
+    or not isinstance(st.session_state["schedule_planer"], SchedulePlaner)
+    or not hasattr(st.session_state["schedule_planer"], "change_lunch_pars")
+):
     st.session_state["schedule_planer"] = SchedulePlaner()
 schedule_planer: SchedulePlaner = st.session_state["schedule_planer"]
 
