@@ -346,7 +346,7 @@ elif st.session_state["krok"] == "panel":
                         value=int(st.session_state.get("obed_od_min", DEFAULT_OBED_OD_MIN)),
                         step=5,
                         key="widget_obed_od_min",
-                        help="Minuta začátku oběda (0 až 60)."
+                        help="Minuta začátku oběda (0 až 59)."
                     )
 
                 st.caption("Konec oběda")
@@ -365,7 +365,7 @@ elif st.session_state["krok"] == "panel":
                         value=int(st.session_state.get("obed_do_min", DEFAULT_OBED_DO_MIN)),
                         step=5,
                         key="widget_obed_do_min",
-                        help="Minuta konce oběda (0 až 60)."
+                        help="Minuta konce oběda (0 až 59)."
                     )
 
                 st.session_state["obed_od_hod"] = obed_od_hod
@@ -390,8 +390,8 @@ elif st.session_state["krok"] == "panel":
             and obed_do_min is not None
             and 11 <= obed_od_hod <= 14
             and 11 <= obed_do_hod <= 14
-            and 0 <= obed_od_min <= 60
-            and 0 <= obed_do_min <= 60
+            and 0 <= obed_od_min <= 59
+            and 0 <= obed_do_min <= 59
         )
         if obed_hodiny_minuty_platne:
             obed_od_celkem = int(obed_od_hod) * 60 + int(obed_od_min)
@@ -466,7 +466,7 @@ elif st.session_state["krok"] == "panel":
         banner_html = (
             '<div class="happening-banner happening-banner--active happening-banner--error">'
             '<span class="happening-banner__icon">❌</span>'
-            '<span><b>Chyba:</b> Hodiny oběda musí být v rozmezí <b>11 až 14</b> a minuty v rozmezí <b>0 až 60</b>.</span>'
+            '<span><b>Chyba:</b> Hodiny oběda musí být v rozmezí <b>11 až 14</b> a minuty v rozmezí <b>0 až 59</b>.</span>'
             '</div>'
         )
     elif not obed_zacatek_platny:
@@ -505,7 +505,7 @@ elif st.session_state["krok"] == "panel":
         if not cas_je_platny:
             napoveda_tlacitka = "Opravte neplatný čas na přesun (musí být 0 až 1000 min)."
         elif not obed_je_platny:
-            napoveda_tlacitka = "Opravte neplatný čas oběda (hodiny 11–14, minuty 0–60, začátek 11:40–14:00)."
+            napoveda_tlacitka = "Opravte neplatný čas oběda (hodiny 11–14, minuty 0–59, začátek 11:40–14:00)."
         elif vysledek_f1 is None:
             napoveda_tlacitka = "Pro vygenerování rozvrhu nejprve vyřešte varování výše."
         else:
@@ -559,8 +559,8 @@ elif st.session_state["krok"] == "result":
             use_container_width=True,
             hide_index=True,
             column_config={
-                "Představení": st.column_config.TextColumn("Název hry", width="large"),
-                "Místnost": st.column_config.TextColumn("Místnost / Sál", width="medium"),
+                "Představení": st.column_config.TextColumn("Název třídy", width="large"),
+                "Místnost": st.column_config.TextColumn("Místnost", width="medium"),
                 "Čas začátku": st.column_config.TextColumn("Začátek", width="small"),
                 "Čas konce": st.column_config.TextColumn("Konec", width="small"),
                 "Délka": st.column_config.TextColumn("Trvání", width="small"),
@@ -610,8 +610,8 @@ elif st.session_state["krok"] == "result_filled":
             use_container_width=True,
             hide_index=True,
             column_config={
-                "Představení": st.column_config.TextColumn("Název programu", width="large"),
-                "Místnost": st.column_config.TextColumn("Místnost / Sál", width="medium"),
+                "Představení": st.column_config.TextColumn("Název třídy", width="large"),
+                "Místnost": st.column_config.TextColumn("Místnost", width="medium"),
                 "Čas začátku": st.column_config.TextColumn("Začátek", width="small"),
                 "Čas konce": st.column_config.TextColumn("Konec", width="small"),
                 "Délka": st.column_config.TextColumn("Trvání", width="small"),
