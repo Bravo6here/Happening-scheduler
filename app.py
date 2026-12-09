@@ -11,9 +11,15 @@ from scheduler import SchedulePlaner
 st.set_page_config(page_title="Happening Aplikace", layout="wide")
 
 # --- KONSTANTY A DATA ---
-schedule_planer = SchedulePlaner()
+if "schedule_planer" not in st.session_state:
+    st.session_state["schedule_planer"] = SchedulePlaner()
+schedule_planer: SchedulePlaner = st.session_state["schedule_planer"]
 
 DEFAULT_PAUZA_MINUT: int = schedule_planer.DEFAULT_TRAVEL_TIME
+DEFAULT_OBED_OD_HOD: int = 11
+DEFAULT_OBED_OD_MIN: int = 40
+DEFAULT_OBED_DO_HOD: int = 14
+DEFAULT_OBED_DO_MIN: int = 0
 POCET_SLOUPCU_MRIZKY: int = 4
 
 VSECHNA_PREDSTAVENI: list[str] = schedule_planer.ALL_CLASSES
@@ -179,6 +185,18 @@ if "vybrana_predstaveni" not in st.session_state:
     st.session_state["vybrana_predstaveni"] = []
 if "cas_na_presun" not in st.session_state:
     st.session_state["cas_na_presun"] = DEFAULT_PAUZA_MINUT
+if "chci_obed" not in st.session_state:
+    st.session_state["chci_obed"] = False
+if "obed_od_hod" not in st.session_state:
+    st.session_state["obed_od_hod"] = DEFAULT_OBED_OD_HOD
+if "obed_od_min" not in st.session_state:
+    st.session_state["obed_od_min"] = DEFAULT_OBED_OD_MIN
+if "obed_do_hod" not in st.session_state:
+    st.session_state["obed_do_hod"] = DEFAULT_OBED_DO_HOD
+if "obed_do_min" not in st.session_state:
+    st.session_state["obed_do_min"] = DEFAULT_OBED_DO_MIN
+if "posledni_obed_pars" not in st.session_state:
+    st.session_state["posledni_obed_pars"] = (None, None)
 
 
 def reset_stavu():
@@ -192,6 +210,12 @@ def reset_stavu():
     st.session_state["vyplneny_rozvrh"] = []
     st.session_state["vybrana_predstaveni"] = []
     st.session_state["cas_na_presun"] = DEFAULT_PAUZA_MINUT
+    st.session_state["chci_obed"] = False
+    st.session_state["obed_od_hod"] = DEFAULT_OBED_OD_HOD
+    st.session_state["obed_od_min"] = DEFAULT_OBED_OD_MIN
+    st.session_state["obed_do_hod"] = DEFAULT_OBED_DO_HOD
+    st.session_state["obed_do_min"] = DEFAULT_OBED_DO_MIN
+    st.session_state["posledni_obed_pars"] = (None, None)
 
 
 def vykresli_stred():
@@ -282,8 +306,8 @@ elif st.session_state["krok"] == "panel":
 
     st.divider()
 
-    # Vstup času
-    col_time, _ = st.columns([1, 2])
+    # Vstup času a oběda
+    col_time, col_lunch = st.columns([1, 1])
     with col_time:
         cas_mezi_predstavenimi = st.number_input(
             "Požadovaný čas mezi představeními (v minutách):",
@@ -292,11 +316,92 @@ elif st.session_state["krok"] == "panel":
             help="Časový prostor potřebný na přesun a odpočinek mezi hrami (povoleno 0 až 1000 min)."
         )
 
+    with col_lunch:
+        with st.container(border=True):
+            chci_obed = st.checkbox(
+                "🍽️ Chci v rozvrhu oběd",
+                value=bool(st.session_state.get("chci_obed", False)),
+                key="widget_chci_obed"
+            )
+            st.session_state["chci_obed"] = chci_obed
+
+            if chci_obed:
+                st.caption("Začátek oběda (11:40 až 14:00)")
+                col_od_h, col_od_m = st.columns(2)
+                with col_od_h:
+                    obed_od_hod = st.number_input(
+                        "Od — hodiny:",
+                        value=int(st.session_state.get("obed_od_hod", DEFAULT_OBED_OD_HOD)),
+                        step=1,
+                        key="widget_obed_od_hod",
+                        help="Hodina začátku oběda (11 až 14)."
+                    )
+                with col_od_m:
+                    obed_od_min = st.number_input(
+                        "Od — minuty:",
+                        value=int(st.session_state.get("obed_od_min", DEFAULT_OBED_OD_MIN)),
+                        step=5,
+                        key="widget_obed_od_min",
+                        help="Minuta začátku oběda (0 až 60)."
+                    )
+
+                st.caption("Konec oběda")
+                col_do_h, col_do_m = st.columns(2)
+                with col_do_h:
+                    obed_do_hod = st.number_input(
+                        "Do — hodiny:",
+                        value=int(st.session_state.get("obed_do_hod", DEFAULT_OBED_DO_HOD)),
+                        step=1,
+                        key="widget_obed_do_hod",
+                        help="Hodina konce oběda (11 až 14)."
+                    )
+                with col_do_m:
+                    obed_do_min = st.number_input(
+                        "Do — minuty:",
+                        value=int(st.session_state.get("obed_do_min", DEFAULT_OBED_DO_MIN)),
+                        step=5,
+                        key="widget_obed_do_min",
+                        help="Minuta konce oběda (0 až 60)."
+                    )
+
+                st.session_state["obed_od_hod"] = obed_od_hod
+                st.session_state["obed_od_min"] = obed_od_min
+                st.session_state["obed_do_hod"] = obed_do_hod
+                st.session_state["obed_do_min"] = obed_do_min
+
     # Validace
     cas_je_platny = (
         cas_mezi_predstavenimi is not None 
         and 0 <= cas_mezi_predstavenimi <= 1000
     )
+
+    obed_hodiny_minuty_platne = True
+    obed_zacatek_platny = True
+    obed_poradi_platne = True
+    if chci_obed:
+        obed_hodiny_minuty_platne = (
+            obed_od_hod is not None
+            and obed_od_min is not None
+            and obed_do_hod is not None
+            and obed_do_min is not None
+            and 11 <= obed_od_hod <= 14
+            and 11 <= obed_do_hod <= 14
+            and 0 <= obed_od_min <= 60
+            and 0 <= obed_do_min <= 60
+        )
+        if obed_hodiny_minuty_platne:
+            obed_od_celkem = int(obed_od_hod) * 60 + int(obed_od_min)
+            obed_do_celkem = int(obed_do_hod) * 60 + int(obed_do_min)
+            obed_zacatek_platny = (11 * 60 + 40) <= obed_od_celkem <= (14 * 60)
+            obed_poradi_platne = obed_od_celkem <= obed_do_celkem
+
+    obed_je_platny = obed_hodiny_minuty_platne and obed_zacatek_platny and obed_poradi_platne
+
+    if chci_obed and obed_je_platny:
+        nove_obed_pars = (obed_od_celkem, obed_do_celkem)
+        if nove_obed_pars != st.session_state["posledni_obed_pars"]:
+            schedule_planer.change_lunch_pars(nove_obed_pars[0], nove_obed_pars[1])
+            st.session_state["posledni_obed_pars"] = nove_obed_pars
 
     st.write("### Výběr představení")
 
@@ -333,13 +438,17 @@ elif st.session_state["krok"] == "panel":
                     if aktivni:
                         vybrana_predstaveni.append(hra)
 
-    # Vyhodnocení f1 se spustí jen při validním čase
+    if chci_obed:
+        vybrana_predstaveni.append("OBED")
+
+    # Vyhodnocení f1 se spustí jen při validním čase a obědu
+    vstupy_jsou_platne = cas_je_platny and obed_je_platny
     if role == "Herec":
-        vysledek_f1 = schedule_planer.check_priority_schedule(detail, None, vybrana_predstaveni, int(cas_mezi_predstavenimi)) if cas_je_platny else None
+        vysledek_f1 = schedule_planer.check_priority_schedule(detail, None, vybrana_predstaveni, int(cas_mezi_predstavenimi)) if vstupy_jsou_platne else None
     elif role == "Porotce":
-        vysledek_f1 = schedule_planer.check_priority_schedule(None, detail, vybrana_predstaveni, int(cas_mezi_predstavenimi)) if cas_je_platny else None
+        vysledek_f1 = schedule_planer.check_priority_schedule(None, detail, vybrana_predstaveni, int(cas_mezi_predstavenimi)) if vstupy_jsou_platne else None
     else:
-        vysledek_f1 = schedule_planer.check_priority_schedule(None, None, vybrana_predstaveni, int(cas_mezi_predstavenimi)) if cas_je_platny else None
+        vysledek_f1 = schedule_planer.check_priority_schedule(None, None, vybrana_predstaveni, int(cas_mezi_predstavenimi)) if vstupy_jsou_platne else None
 
     # Zobrazení varování
     if not cas_je_platny:
@@ -347,6 +456,27 @@ elif st.session_state["krok"] == "panel":
             '<div class="happening-banner happening-banner--active happening-banner--error">'
             '<span class="happening-banner__icon">❌</span>'
             '<span><b>Chyba:</b> Čas na přesun musí být v rozmezí <b>0 až 1000 minut</b>.</span>'
+            '</div>'
+        )
+    elif not obed_hodiny_minuty_platne:
+        banner_html = (
+            '<div class="happening-banner happening-banner--active happening-banner--error">'
+            '<span class="happening-banner__icon">❌</span>'
+            '<span><b>Chyba:</b> Hodiny oběda musí být v rozmezí <b>11 až 14</b> a minuty v rozmezí <b>0 až 60</b>.</span>'
+            '</div>'
+        )
+    elif not obed_zacatek_platny:
+        banner_html = (
+            '<div class="happening-banner happening-banner--active happening-banner--error">'
+            '<span class="happening-banner__icon">❌</span>'
+            '<span><b>Chyba:</b> Začátek oběda musí být v rozmezí <b>11:40 až 14:00</b>.</span>'
+            '</div>'
+        )
+    elif not obed_poradi_platne:
+        banner_html = (
+            '<div class="happening-banner happening-banner--active happening-banner--error">'
+            '<span class="happening-banner__icon">❌</span>'
+            '<span><b>Chyba:</b> Začátek oběda nesmí být větší než konec oběda.</span>'
             '</div>'
         )
     elif vysledek_f1 is None:
@@ -366,10 +496,12 @@ elif st.session_state["krok"] == "panel":
     # Tlačítko pro generování
     col_btn_spacer1, col_action, col_btn_spacer2 = st.columns([1, 2, 1])
     with col_action:
-        tlacitko_zakazano = (not cas_je_platny) or (vysledek_f1 is None)
+        tlacitko_zakazano = (not vstupy_jsou_platne) or (vysledek_f1 is None)
 
         if not cas_je_platny:
             napoveda_tlacitka = "Opravte neplatný čas na přesun (musí být 0 až 1000 min)."
+        elif not obed_je_platny:
+            napoveda_tlacitka = "Opravte neplatný čas oběda (hodiny 11–14, minuty 0–60, začátek 11:40–14:00)."
         elif vysledek_f1 is None:
             napoveda_tlacitka = "Pro vygenerování rozvrhu nejprve vyřešte varování výše."
         else:

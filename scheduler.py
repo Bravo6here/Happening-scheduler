@@ -241,7 +241,8 @@ class SchedulePlaner():
     CLASS_ROOMS: dict[str, str] = {
         "1AG": "26", "1BG": "MTV", "2AG": "30", "2BG": "23", "3AG": "41", "3BG": "25", "4AG": "42", "4BG": "12",
         "5AG": "24", "5BG": "46", "6AG": "21", "6BG": "VTV", "7AG": "40", "7BG": "55",
-        "6AZ": "36", "6BZ": "32", "7AZ": "33", "7BZ": "37", "8AZ": "11", "8BZ": "34", "9AZ": "44", "9BZ": "31"
+        "6AZ": "36", "6BZ": "32", "7AZ": "33", "7BZ": "37", "8AZ": "11", "8BZ": "34", "9AZ": "44", "9BZ": "31",
+        "OBED": "Jídelna"
     }
 
 
@@ -255,6 +256,13 @@ class SchedulePlaner():
             raise FileNotFoundError(f"Konfigurační soubor nenalezen: {self.file_path}")
         
         return ScheduleOptimizerCore.load_times_from_file(self.file_path, self.class_length)
+
+    def change_lunch_pars(self, new_start, new_end):
+        for perf_list in self.data.values():
+            for perf in perf_list:
+                if perf.class_name == "OBED":
+                    perf.start = new_start
+                    perf.end = new_end
 
     def check_priority_schedule(self, user_class: str | None, referee: str | None, priority_classes: list[str], travel_time: int = DEFAULT_TRAVEL_TIME) -> bool | None:
 
