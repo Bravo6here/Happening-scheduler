@@ -571,8 +571,8 @@ elif st.session_state["krok"] == "result":
             use_container_width=True,
             hide_index=True,
             column_config={
-                "Představení": st.column_config.TextColumn("Název třídy", width="large"),
-                "Místnost": st.column_config.TextColumn("Místnost", width="medium"),
+                "Představení": st.column_config.TextColumn("Název třídy", width="medium"),
+                "Místnost": st.column_config.TextColumn("Místnost", width="small"),
                 "Čas začátku": st.column_config.TextColumn("Začátek", width="small"),
                 "Čas konce": st.column_config.TextColumn("Konec", width="small"),
                 "Délka": st.column_config.TextColumn("Trvání", width="small"),
@@ -622,8 +622,8 @@ elif st.session_state["krok"] == "result_filled":
             use_container_width=True,
             hide_index=True,
             column_config={
-                "Představení": st.column_config.TextColumn("Název třídy", width="large"),
-                "Místnost": st.column_config.TextColumn("Místnost", width="medium"),
+                "Představení": st.column_config.TextColumn("Název třídy", width="medium"),
+                "Místnost": st.column_config.TextColumn("Místnost", width="small"),
                 "Čas začátku": st.column_config.TextColumn("Začátek", width="small"),
                 "Čas konce": st.column_config.TextColumn("Konec", width="small"),
                 "Délka": st.column_config.TextColumn("Trvání", width="small"),
