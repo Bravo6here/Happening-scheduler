@@ -7,6 +7,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 from scheduler import SchedulePlaner
+import json
+import urllib.request
 
 st.set_page_config(page_title="Happening Aplikace", layout="wide")
 
@@ -240,6 +242,60 @@ def vykresli_stred():
     _, center_col, _ = st.columns([1, 2, 1])
     return center_col
 
+# --- Podpora ---
+def odesli_na_discord(zprava: str) -> bool:
+    webhook_url = st.secrets.get("DISCORD_WEBHOOK_URL")
+    if not webhook_url:
+        return False
+
+    role = st.session_state.get("role") or "Nevybrána"
+    krok = st.session_state.get("krok", "neznámý")
+    detail = st.session_state.get("vybrana_polozka") or "-"
+    pauza = st.session_state.get("cas_na_presun", "-")
+
+    if st.session_state.get("chci_obed", False):
+        od_h = int(st.session_state.get("obed_od_hod", DEFAULT_OBED_OD_HOD))
+        od_m = int(st.session_state.get("obed_od_min", DEFAULT_OBED_OD_MIN))
+        do_h = int(st.session_state.get("obed_do_hod", DEFAULT_OBED_DO_HOD))
+        do_m = int(st.session_state.get("obed_do_min", DEFAULT_OBED_DO_MIN))
+        obed_info = f"Ano ({od_h:02d}:{od_m:02d}–{do_h:02d}:{do_m:02d})"
+    else:
+        obed_info = "Ne"
+
+    if krok == "panel":
+        vybrane_tridy = [
+            hra for hra in VSECHNA_PREDSTAVENI
+            if st.session_state.get(f"locked_{hra}") or st.session_state.get(f"toggle_{hra}")
+        ]
+    else:
+        vybrane_tridy = [
+            hra for hra in st.session_state.get("vybrana_predstaveni", [])
+            if hra != "OBED"
+        ]
+    tridy_info = ", ".join(vybrane_tridy) if vybrane_tridy else "Žádné"
+
+    obsah = (
+        f"**Nová zpráva z Happening aplikace**\n"
+        f"**Role:** {role} ({detail}) | **Krok:** `{krok}` | **Pauza:** {pauza} min | **Oběd:** {obed_info}\n"
+        f"**Vybrané třídy ({len(vybrane_tridy)}):** {tridy_info}\n"
+        f">>> {zprava}"
+    )
+
+    data = json.dumps({"content": obsah}).encode("utf-8")
+    req = urllib.request.Request(
+        webhook_url,
+        data=data,
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "HappeningApp/1.0"
+        },
+        method="POST"
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            return resp.status in (200, 204)
+    except Exception:
+        return False
 
 # ==========================================
 # KROK 1: VÝBĚR ROLE
@@ -639,3 +695,21 @@ elif st.session_state["krok"] == "result_filled":
         if st.button("🔄 Začít od začátku (Nová role)", use_container_width=True):
             reset_stavu()
             st.rerun()
+
+st.write("")
+with st.popover("💬 Nahlásit chybu / Napsat zprávu"):
+    with st.form("discord_podpora_form", clear_on_submit=True):
+        text_zpravy = st.text_area(
+            "Co se děje nebo co by se dalo zlepšit?",
+            placeholder="Např. Chybí představení 4AG, nebo nejde naklikat oběd... (vše je anonymní)",
+            max_chars=1000
+        )
+        odeslat = st.form_submit_button("Odeslat na podporu", use_container_width=True)
+
+        if odeslat:
+            if not text_zpravy.strip():
+                st.warning("Napiš prosím nejprve text zprávy.")
+            elif odesli_na_discord(text_zpravy.strip()):
+                st.success("Díky! Zpráva byla odeslána.")
+            else:
+                st.error("Zprávu se nepodařilo odeslat. Zkus to prosím znovu.")
