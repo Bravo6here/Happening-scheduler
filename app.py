@@ -387,6 +387,8 @@ elif st.session_state["krok"] == "panel":
             step=5,
             help="Časový prostor potřebný na přesun a odpočinek mezi hrami (povoleno 0 až 1000 min)."
         )
+        if cas_mezi_predstavenimi is not None:
+            st.session_state["cas_na_presun"] = int(cas_mezi_predstavenimi)
 
     with col_lunch:
         with st.container(border=True):
