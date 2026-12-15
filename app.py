@@ -219,7 +219,7 @@ if "posledni_obed_pars" not in st.session_state:
 
 def reset_stavu():
     for key in list(st.session_state.keys()):
-        if key.startswith("toggle_") or key.startswith("locked_"):
+        if key.startswith("toggle_") or key.startswith("locked_") or key.startswith("widget_"):
             del st.session_state[key]
     st.session_state["krok"] = "vyber_role"
     st.session_state["role"] = None
@@ -381,10 +381,12 @@ elif st.session_state["krok"] == "panel":
     # Vstup času a oběda
     col_time, col_lunch = st.columns([1, 1])
     with col_time:
+        if "widget_cas_na_presun" not in st.session_state:
+            st.session_state["widget_cas_na_presun"] = int(st.session_state.get("cas_na_presun", DEFAULT_PAUZA_MINUT))
         cas_mezi_predstavenimi = st.number_input(
             "Požadovaný čas mezi představeními (v minutách):",
-            value=int(st.session_state.get("cas_na_presun", DEFAULT_PAUZA_MINUT)),
             step=5,
+            key="widget_cas_na_presun",
             help="Časový prostor potřebný na přesun a odpočinek mezi hrami (povoleno 0 až 1000 min)."
         )
         if cas_mezi_predstavenimi is not None:
@@ -400,7 +402,7 @@ elif st.session_state["krok"] == "panel":
             st.session_state["chci_obed"] = chci_obed
 
             if chci_obed:
-                st.caption("Začátek oběda (11:40 až 14:00)")
+                st.caption("Navolte od kdy do kdy chcete mít oběd (v té době nebudou žádná představení)")
                 col_od_h, col_od_m = st.columns(2)
                 with col_od_h:
                     obed_od_hod = st.number_input(
