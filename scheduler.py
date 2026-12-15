@@ -104,7 +104,8 @@ class ScheduleOptimizerCore():
                 return list(current_skeleton)
 
             target_class = priority_classes[index]
-            available_slots = data.get(target_class, [])
+            available_slots = list(data.get(target_class, []))
+            random.shuffle(available_slots)
 
             for slot in available_slots:
                 collision = any(slot.collides_with(scheduled, travel_time) for scheduled in current_skeleton)
